@@ -1,0 +1,2941 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>トチツーカキッズ - インタラクティブプロトタイプ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Yu Gothic', sans-serif;
+            background: linear-gradient(135deg, #e3f2f7 0%, #b8dce8 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .mode-switcher {
+            max-width: 400px;
+            margin: 0 auto 20px;
+            display: flex;
+            gap: 10px;
+            background: white;
+            padding: 8px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: transparent;
+            color: #666;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #4a9db5, #2d7a8f);
+            color: white;
+        }
+
+        .logout-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .logout-btn:hover {
+            background: #ffebee;
+            color: #e57373;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .phone-frame {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Child View Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #5bb4cc, #4a9db5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .greeting {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .username {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2d7a8f;
+        }
+
+        .notification-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f1f8f4;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            font-size: 20px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: #ff5252;
+            border-radius: 50%;
+        }
+
+        .wallet-card {
+            background: linear-gradient(135deg, #4a9db5 0%, #2d7a8f 100%);
+            border-radius: 24px;
+            padding: 28px;
+            color: white;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(74, 157, 181, 0.3);
+        }
+
+        .wallet-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .wallet-balance {
+            font-size: 42px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+
+        .currency {
+            font-size: 24px;
+            opacity: 0.9;
+        }
+
+        .wallet-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .wallet-action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 16px;
+            padding: 14px 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .wallet-action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            font-size: 24px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .stat-item {
+            flex: 1;
+            background: white;
+            border: 2px solid #e8f5e9;
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d7a8f;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d7a8f;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quest-grid {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .quest-card {
+            background: white;
+            border: 2px solid #d4edf5;
+            border-radius: 20px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            gap: 14px;
+        }
+
+        .quest-card:hover {
+            border-color: #5bb4cc;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 157, 181, 0.15);
+        }
+
+        .quest-card.completed {
+            opacity: 0.6;
+            border-color: #b8dce8;
+        }
+
+        .quest-card.pending {
+            border-color: #fff59d;
+            background: #fffef0;
+        }
+
+        .quest-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .quest-icon.home { background: linear-gradient(135deg, #fff9c4, #fff59d); }
+        .quest-icon.learn { background: linear-gradient(135deg, #b3e5fc, #81d4fa); }
+        .quest-icon.investment { background: linear-gradient(135deg, #c5e1a5, #aed581); }
+        .quest-icon.shopping { background: linear-gradient(135deg, #f8bbd0, #f48fb1); }
+
+        .quest-content {
+            flex: 1;
+        }
+
+        .quest-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .quest-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .quest-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quest-reward {
+            background: #d4edf5;
+            color: #2d7a8f;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .quest-status {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .quest-status.pending {
+            color: #f57c00;
+            font-weight: bold;
+        }
+
+        .quest-status.completed {
+            color: #4a9db5;
+            font-weight: bold;
+        }
+
+        .learning-carousel {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 24px;
+            scrollbar-width: none;
+        }
+
+        .learning-carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .learning-card {
+            min-width: 280px;
+            background: linear-gradient(135deg, #f0f8fb 0%, #d4edf5 100%);
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .learning-card:hover {
+            border-color: #5bb4cc;
+            transform: scale(1.02);
+        }
+
+        .learning-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .learning-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #5bb4cc, #4a9db5);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .learning-badge {
+            background: #fff3e0;
+            color: #f57c00;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .learning-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2d7a8f;
+            margin-bottom: 6px;
+        }
+
+        .learning-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .learning-progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: #b8dce8;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #5bb4cc, #4a9db5);
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #2d7a8f;
+            font-weight: bold;
+        }
+
+        /* Parent View Styles */
+        .parent-header {
+            margin-bottom: 24px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #5bb4cc, #4a9db5);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2d7a8f;
+        }
+
+        .settings-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f1f8f4;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .child-selector {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scrollbar-width: none;
+        }
+
+        .child-selector::-webkit-scrollbar {
+            display: none;
+        }
+
+        .child-chip {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            padding: 8px 16px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .child-chip.active {
+            background: linear-gradient(135deg, #4a9db5, #2d7a8f);
+            color: white;
+            border-color: transparent;
+        }
+
+        .child-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .overview-section {
+            margin-bottom: 24px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .overview-card {
+            background: white;
+            border: 2px solid #d4edf5;
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .overview-card.large {
+            grid-column: 1 / -1;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .card-icon.green { background: linear-gradient(135deg, #b8dce8, #93c9dc); }
+        .card-icon.blue { background: linear-gradient(135deg, #b3e5fc, #81d4fa); }
+        .card-icon.yellow { background: linear-gradient(135deg, #fff9c4, #fff59d); }
+        .card-icon.purple { background: linear-gradient(135deg, #e1bee7, #ce93d8); }
+
+        .card-badge {
+            background: #d4edf5;
+            color: #2d7a8f;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2d7a8f;
+            margin-bottom: 4px;
+        }
+
+        .card-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .card-detail {
+            font-size: 12px;
+            color: #999;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .trend-up {
+            color: #4a9db5;
+        }
+
+        .progress-container {
+            margin-top: 12px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .progress-label {
+            color: #666;
+        }
+
+        .progress-value {
+            color: #2d7a8f;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(135deg, #f0f8fb 0%, #d4edf5 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            height: 80%;
+        }
+
+        .chart-bar {
+            width: 24px;
+            background: linear-gradient(180deg, #5bb4cc, #4a9db5);
+            border-radius: 6px 6px 0 0;
+            transition: height 0.5s;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .quick-action-btn {
+            background: white;
+            border: 2px solid #d4edf5;
+            border-radius: 16px;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-action-btn:hover {
+            border-color: #5bb4cc;
+            transform: translateY(-2px);
+        }
+
+        .quick-action-icon {
+            font-size: 28px;
+        }
+
+        .quick-action-label {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .view-all-btn {
+            font-size: 13px;
+            color: #4a9db5;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .approval-list {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .approval-card {
+            background: white;
+            border: 2px solid #fff3e0;
+            border-radius: 18px;
+            padding: 16px;
+            transition: all 0.3s;
+        }
+
+        .approval-card.removing {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        .approval-header {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .approval-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .approval-icon.pending { background: linear-gradient(135deg, #fff9c4, #fff59d); }
+
+        .approval-content {
+            flex: 1;
+        }
+
+        .approval-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .approval-meta {
+            font-size: 12px;
+            color: #999;
+            display: flex;
+            gap: 12px;
+        }
+
+        .approval-body {
+            margin-bottom: 12px;
+        }
+
+        .quest-evidence {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .approval-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .approve-btn {
+            background: linear-gradient(135deg, #5bb4cc, #4a9db5);
+            color: white;
+        }
+
+        .approve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 157, 181, 0.3);
+        }
+
+        .reject-btn {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .reject-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .activity-timeline {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .activity-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .activity-dot.purchase { background: #4a9db5; }
+        .activity-dot.earn { background: #ffa726; }
+        .activity-dot.save { background: #42a5f5; }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .activity-desc {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .activity-amount {
+            font-size: 15px;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .activity-amount.positive {
+            color: #4a9db5;
+        }
+
+        .activity-amount.negative {
+            color: #666;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: white;
+            border-radius: 24px;
+            padding: 12px 8px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            margin-top: 20px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 16px;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: #f0f8fb;
+        }
+
+        .nav-item.active {
+            background: #d4edf5;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-item.active .nav-icon {
+            color: #2d7a8f;
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 4px;
+            right: 8px;
+            width: 18px;
+            height: 18px;
+            background: #ff5252;
+            border-radius: 50%;
+            font-size: 10px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .nav-item.active .nav-label {
+            color: #2d7a8f;
+            font-weight: bold;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, #4a9db5, #2d7a8f);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(74, 157, 181, 0.4);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            max-width: 340px;
+            width: 90%;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d7a8f;
+            margin-bottom: 8px;
+        }
+
+        .modal-desc {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .modal-actions {
+            display: grid;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-btn.primary {
+            background: linear-gradient(135deg, #5bb4cc, #4a9db5);
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Investment Screen Styles */
+        .invest-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .back-btn, .info-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f0f8fb;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover, .info-btn:hover {
+            background: #d4edf5;
+        }
+
+        .invest-header-title {
+            flex: 1;
+            text-align: center;
+        }
+
+        .invest-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2d7a8f;
+        }
+
+        .invest-subtitle {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .portfolio-card {
+            background: linear-gradient(135deg, #4a9db5 0%, #2d7a8f 100%);
+            border-radius: 24px;
+            padding: 28px;
+            color: white;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(74, 157, 181, 0.3);
+        }
+
+        .portfolio-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .portfolio-balance {
+            font-size: 38px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+
+        .currency-small {
+            font-size: 22px;
+            opacity: 0.9;
+        }
+
+        .portfolio-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .portfolio-stat {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .stat-label-small {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .stat-value-small {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .stat-value-small.positive {
+            color: #81ff81;
+        }
+
+        .stat-value-small.negative {
+            color: #ffb3b3;
+        }
+
+        .stock-list {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stock-card {
+            background: white;
+            border: 2px solid #d4edf5;
+            border-radius: 18px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .stock-card:hover {
+            border-color: #5bb4cc;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 157, 181, 0.15);
+        }
+
+        .stock-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .stock-info {
+            flex: 1;
+        }
+
+        .stock-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .stock-ticker {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .stock-price-info {
+            text-align: right;
+        }
+
+        .stock-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .stock-change {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .stock-change.positive {
+            color: #4a9db5;
+        }
+
+        .stock-change.negative {
+            color: #e57373;
+        }
+
+        .invest-learn-section {
+            margin-bottom: 24px;
+        }
+
+        .learn-card-small {
+            background: linear-gradient(135deg, #f0f8fb 0%, #d4edf5 100%);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .learn-card-small:hover {
+            transform: scale(1.02);
+        }
+
+        .learn-icon-small {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #5bb4cc, #4a9db5);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .learn-text {
+            flex: 1;
+        }
+
+        .learn-title-small {
+            font-size: 14px;
+            font-weight: bold;
+            color: #2d7a8f;
+            margin-bottom: 2px;
+        }
+
+        .learn-desc-small {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Stock Purchase Modal Styles */
+        .stock-purchase-form {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .qty-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 2px solid #d4edf5;
+            background: white;
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d7a8f;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .qty-btn:hover {
+            background: #f0f8fb;
+            border-color: #5bb4cc;
+        }
+
+        .qty-btn:active {
+            transform: scale(0.95);
+        }
+
+        #shareQuantity {
+            width: 80px;
+            height: 44px;
+            border: 2px solid #d4edf5;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2d7a8f;
+        }
+
+        #shareQuantity:focus {
+            outline: none;
+            border-color: #5bb4cc;
+        }
+
+        .purchase-summary {
+            background: #f0f8fb;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            color: #666;
+        }
+
+        .summary-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d7a8f;
+        }
+
+        .purchase-note {
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+            line-height: 1.5;
+        }
+
+        /* Sugoroku Game Styles */
+        .game-info-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: white;
+            border: 2px solid #d4edf5;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            display: block;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2d7a8f;
+        }
+
+        .sugoroku-board {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .map-board {
+            width: 100%;
+            height: auto;
+        }
+
+        .spot {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .spot:hover circle {
+            transform: scale(1.1);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .spot.visited circle {
+            fill: #b8dce8 !important;
+        }
+
+        .spot.current circle {
+            fill: #4a9db5 !important;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.15);
+            }
+        }
+
+        #playerToken {
+            transition: all 0.8s ease-in-out;
+        }
+
+        .game-controls {
+            margin-bottom: 20px;
+        }
+
+        .dice-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #4a9db5, #2d7a8f);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(74, 157, 181, 0.3);
+        }
+
+        .dice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 157, 181, 0.4);
+        }
+
+        .dice-btn:active {
+            transform: translateY(0);
+        }
+
+        .dice-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .dice-icon {
+            font-size: 32px;
+            animation: rotate 0.5s ease-in-out;
+        }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .dice-btn.rolling .dice-icon {
+            animation: rotate 0.3s infinite linear;
+        }
+
+        /* 3D Dice Animation */
+        .dice-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            perspective: 1000px;
+        }
+
+        .dice-overlay.show {
+            display: flex;
+        }
+
+        .dice-3d {
+            width: 120px;
+            height: 120px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: roll-dice 1s ease-out;
+        }
+
+        @keyframes roll-dice {
+            0% {
+                transform: rotateX(0deg) rotateY(0deg) scale(0.5);
+                opacity: 0;
+            }
+            50% {
+                transform: rotateX(720deg) rotateY(720deg) scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: rotateX(360deg) rotateY(360deg) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .dice-face {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            background: white;
+            border: 4px solid #2d7a8f;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .dice-front {
+            transform: translateZ(60px);
+        }
+
+        /* Dice bounce effect after roll */
+        .dice-3d.bounce {
+            animation: bounce-dice 0.5s ease-out;
+        }
+
+        @keyframes bounce-dice {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.2);
+            }
+            50% {
+                transform: scale(0.9);
+            }
+            75% {
+                transform: scale(1.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mode Switcher -->
+    <div class="mode-switcher">
+        <button class="mode-btn active" onclick="switchMode('child')">
+            🌱 子どもモード
+        </button>
+        <button class="mode-btn" onclick="switchMode('parent')">
+            👪 保護者モード
+        </button>
+        <button class="logout-btn" onclick="logout()">
+            🚪 ログアウト
+        </button>
+    </div>
+
+    <div class="container">
+        <div class="phone-frame">
+            <!-- Child View -->
+            <div id="childView" class="view active">
+                <!-- Header -->
+                <div class="header">
+                    <div class="header-left">
+                        <div class="avatar">🌱</div>
+                        <div>
+                            <div class="greeting">こんにちは!</div>
+                            <div class="username">ともかずくん</div>
+                        </div>
+                    </div>
+                    <button class="notification-btn">
+                        🔔
+                        <div class="notification-badge"></div>
+                    </button>
+                </div>
+
+                <!-- Wallet Card -->
+                <div class="wallet-card floating">
+                    <div class="wallet-label">
+                        💰 トチツーカポイント
+                    </div>
+                    <div class="wallet-balance">
+                        <span class="currency">¥</span><span id="childBalance">1250</span>
+                    </div>
+                    <div class="wallet-actions">
+                        <button class="wallet-action-btn" onclick="showToast('💸 ポイントを使います')">
+                            <span class="action-icon">💸</span>
+                            つかう
+                        </button>
+                        <button class="wallet-action-btn" onclick="showToast('🎁 友だちにポイントを送ります')">
+                            <span class="action-icon">🎁</span>
+                            おくる
+                        </button>
+                        <button class="wallet-action-btn" onclick="showToast('📊 取引履歴を見る')">
+                            <span class="action-icon">📊</span>
+                            きろく
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Bar -->
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <div class="stat-value" id="childQuestCount">8</div>
+                        <div class="stat-label">今月クエスト</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">バッジ</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">レベル</div>
+                    </div>
+                </div>
+
+                <!-- Today's Quests -->
+                <div class="section-title">
+                    ⭐ きょうのクエスト
+                </div>
+                <div class="quest-grid" id="childQuestList">
+                    <!-- 1. 家のお手伝い -->
+                    <div class="quest-card" data-quest-id="1">
+                        <div class="quest-icon home">🏡</div>
+                        <div class="quest-content">
+                            <div class="quest-title">いえのおてつだい</div>
+                            <div class="quest-desc">おてつだいをしておうちをきれいにしよう</div>
+                            <div class="quest-footer">
+                                <div class="quest-reward">
+                                    <span>✨</span>
+                                    <span>+100P</span>
+                                </div>
+                                <div class="quest-status">まだ</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. 双六 -->
+                    <div class="quest-card" data-quest-id="2" onclick="openSugorokuGame()">
+                        <div class="quest-icon learn">🗺️</div>
+                        <div class="quest-content">
+                            <div class="quest-title">おかねクイズすごろく</div>
+                            <div class="quest-desc">すごろくでおかねと石川県についてまなぼう</div>
+                            <div class="quest-footer">
+                                <div class="quest-reward">
+                                    <span>✨</span>
+                                    <span>+50P</span>
+                                </div>
+                                <div class="quest-status">2/5</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. 投資シミュレーション -->
+                    <div class="quest-card" data-quest-id="3" onclick="openInvestmentScreen()">
+                        <div class="quest-icon investment">📈</div>
+                        <div class="quest-content">
+                            <div class="quest-title">とうしシミュレーション</div>
+                            <div class="quest-desc">かそうのとうしゲームでおかねをふやしてみよう</div>
+                            <div class="quest-footer">
+                                <div class="quest-reward">
+                                    <span>✨</span>
+                                    <span>+200P</span>
+                                </div>
+                                <div class="quest-status">まだ</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. 経営シミュレーション -->
+                    <div class="quest-card" data-quest-id="6" onclick="openBusinessGame()">
+                        <div class="quest-icon learn" style="background: linear-gradient(135deg, #667eea, #764ba2);">💼</div>
+                        <div class="quest-content">
+                            <div class="quest-title">経営シミュレーション（中学生以上）</div>
+                            <div class="quest-desc">会社を作って売上・利益のしくみをまなぼう</div>
+                            <div class="quest-footer">
+                                <div class="quest-reward">
+                                    <span>✨</span>
+                                    <span>+300P</span>
+                                </div>
+                                <div class="quest-status">まだ</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. 買い物 -->
+                    <div class="quest-card" data-quest-id="4" onclick="openCorezoShopping()">
+                        <div class="quest-icon shopping">🛒</div>
+                        <div class="quest-content">
+                            <div class="quest-title">ポイントでかいもの</div>
+                            <div class="quest-desc">COREZOでほしいものをさがしてみよう</div>
+                            <div class="quest-footer">
+                                <div class="quest-reward">
+                                    <span>✨</span>
+                                    <span>+100P</span>
+                                </div>
+                                <div class="quest-status">まだ</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learning Section -->
+                <div class="section-title">
+                    🎓 まなぼう
+                </div>
+                <div class="learning-carousel">
+                    <div class="learning-card" onclick="showToast('📖 学習コンテンツを開きます')">
+                        <div class="learning-header">
+                            <div class="learning-icon">💰</div>
+                            <div class="learning-badge">NEW</div>
+                        </div>
+                        <div class="learning-title">おかねのやくわり</div>
+                        <div class="learning-desc">おかねがどうやってうまれたか、なにができるかをまなぼう</div>
+                        <div class="learning-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                            <div class="progress-text">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="learning-card" onclick="showToast('📖 学習を続ける')">
+                        <div class="learning-header">
+                            <div class="learning-icon">🎯</div>
+                            <div class="learning-badge">つづき</div>
+                        </div>
+                        <div class="learning-title">よさんをつくろう</div>
+                        <div class="learning-desc">ほしいものとひつようなものをわけて、けいかくをたてよう</div>
+                        <div class="learning-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 60%"></div>
+                            </div>
+                            <div class="progress-text">60%</div>
+                        </div>
+                    </div>
+
+                    <div class="learning-card" onclick="showToast('✅ すでに完了しています')">
+                        <div class="learning-header">
+                            <div class="learning-icon">🛡️</div>
+                            <div class="learning-badge">完了</div>
+                        </div>
+                        <div class="learning-title">あんぜんなつかいかた</div>
+                        <div class="learning-desc">おかねをつかうときにきをつけることをまなぼう</div>
+                        <div class="learning-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 100%"></div>
+                            </div>
+                            <div class="progress-text">100%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Navigation -->
+                <div class="bottom-nav">
+                    <button class="nav-item active">
+                        <span class="nav-icon">🏠</span>
+                        <span class="nav-label">ホーム</span>
+                    </button>
+                    <button class="nav-item">
+                        <span class="nav-icon">⭐</span>
+                        <span class="nav-label">クエスト</span>
+                    </button>
+                    <button class="nav-item">
+                        <span class="nav-icon">🏪</span>
+                        <span class="nav-label">おみせ</span>
+                    </button>
+                    <button class="nav-item">
+                        <span class="nav-icon">👤</span>
+                        <span class="nav-label">マイページ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Investment Screen -->
+            <div id="investmentView" class="view">
+                <!-- Investment Header -->
+                <div class="invest-header">
+                    <button class="back-btn" onclick="closeInvestmentScreen()">
+                        <span>←</span>
+                    </button>
+                    <div class="invest-header-title">
+                        <div class="invest-title">とうしシミュレーション</div>
+                        <div class="invest-subtitle">かそうのおかねで学ぼう</div>
+                    </div>
+                    <button class="info-btn">ℹ️</button>
+                </div>
+
+                <!-- Portfolio Summary -->
+                <div class="portfolio-card">
+                    <div class="portfolio-label">シミュレーションざんだか</div>
+                    <div class="portfolio-balance">
+                        <span class="currency-small">¥</span><span id="portfolioBalance">10000</span>
+                    </div>
+                    <div class="portfolio-stats">
+                        <div class="portfolio-stat">
+                            <div class="stat-label-small">今日のへんか</div>
+                            <div class="stat-value-small positive">+¥120 (+1.2%)</div>
+                        </div>
+                        <div class="portfolio-stat">
+                            <div class="stat-label-small">トータルりえき</div>
+                            <div class="stat-value-small positive">+¥500</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock List -->
+                <div class="section-title">
+                    📊 カブをえらぼう
+                </div>
+
+                <div class="stock-list">
+                    <div class="stock-card" onclick="selectStock('apple')">
+                        <div class="stock-icon" style="background: linear-gradient(135deg, #555, #333);">🍎</div>
+                        <div class="stock-info">
+                            <div class="stock-name">アップル</div>
+                            <div class="stock-ticker">AAPL</div>
+                        </div>
+                        <div class="stock-price-info">
+                            <div class="stock-price">¥25,000</div>
+                            <div class="stock-change positive">+2.5%</div>
+                        </div>
+                    </div>
+
+                    <div class="stock-card" onclick="selectStock('nintendo')">
+                        <div class="stock-icon" style="background: linear-gradient(135deg, #e60012, #b00009);">🎮</div>
+                        <div class="stock-info">
+                            <div class="stock-name">にんてんどう</div>
+                            <div class="stock-ticker">NTDOY</div>
+                        </div>
+                        <div class="stock-price-info">
+                            <div class="stock-price">¥8,500</div>
+                            <div class="stock-change positive">+1.8%</div>
+                        </div>
+                    </div>
+
+                    <div class="stock-card" onclick="selectStock('toyota')">
+                        <div class="stock-icon" style="background: linear-gradient(135deg, #eb0a1e, #c00818);">🚗</div>
+                        <div class="stock-info">
+                            <div class="stock-name">トヨタ</div>
+                            <div class="stock-ticker">TM</div>
+                        </div>
+                        <div class="stock-price-info">
+                            <div class="stock-price">¥3,200</div>
+                            <div class="stock-change negative">-0.5%</div>
+                        </div>
+                    </div>
+
+                    <div class="stock-card" onclick="selectStock('sony')">
+                        <div class="stock-icon" style="background: linear-gradient(135deg, #003087, #002060);">🎵</div>
+                        <div class="stock-info">
+                            <div class="stock-name">ソニー</div>
+                            <div class="stock-ticker">SONY</div>
+                        </div>
+                        <div class="stock-price-info">
+                            <div class="stock-price">¥15,800</div>
+                            <div class="stock-change positive">+3.2%</div>
+                        </div>
+                    </div>
+
+                    <div class="stock-card" onclick="selectStock('pokemon')">
+                        <div class="stock-icon" style="background: linear-gradient(135deg, #ffcb05, #f7b500);">⚡</div>
+                        <div class="stock-info">
+                            <div class="stock-name">ポケモン</div>
+                            <div class="stock-ticker">PKM</div>
+                        </div>
+                        <div class="stock-price-info">
+                            <div class="stock-price">¥12,000</div>
+                            <div class="stock-change positive">+5.0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learn Section -->
+                <div class="invest-learn-section">
+                    <div class="learn-card-small">
+                        <div class="learn-icon-small">📚</div>
+                        <div class="learn-text">
+                            <div class="learn-title-small">カブってなに?</div>
+                            <div class="learn-desc-small">かいしゃのいちぶをもてるよ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Navigation -->
+                <div class="bottom-nav">
+                    <button class="nav-item" onclick="closeInvestmentScreen()">
+                        <span class="nav-icon">🏠</span>
+                        <span class="nav-label">ホーム</span>
+                    </button>
+                    <button class="nav-item active">
+                        <span class="nav-icon">📈</span>
+                        <span class="nav-label">とうし</span>
+                    </button>
+                    <button class="nav-item">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-label">グラフ</span>
+                    </button>
+                    <button class="nav-item">
+                        <span class="nav-icon">👤</span>
+                        <span class="nav-label">マイページ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sugoroku Game Screen -->
+            <div id="sugorokuView" class="view">
+                <!-- Sugoroku Header -->
+                <div class="invest-header">
+                    <button class="back-btn" onclick="closeSugorokuGame()">
+                        <span>←</span>
+                    </button>
+                    <div class="invest-header-title">
+                        <div class="invest-title">おかねクイズすごろく</div>
+                        <div class="invest-subtitle">石川県をぼうけんしよう</div>
+                    </div>
+                    <button class="info-btn" onclick="showToast('🎲 サイコロをふってすすもう！')">ℹ️</button>
+                </div>
+
+                <!-- Game Info -->
+                <div class="game-info-bar">
+                    <div class="info-item">
+                        <span class="info-label">いま</span>
+                        <span class="info-value" id="currentSpot">スタート</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">マス</span>
+                        <span class="info-value"><span id="currentPosition">0</span>/15</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">ポイント</span>
+                        <span class="info-value">+<span id="earnedPoints">0</span>P</span>
+                    </div>
+                </div>
+
+                <!-- Ishikawa Map Sugoroku Board -->
+                <div class="sugoroku-board">
+                    <svg viewBox="0 0 400 500" class="map-board">
+                        <!-- Background image of Ishikawa -->
+                        <defs>
+                            <pattern id="ishikawaPattern" x="0" y="0" width="100%" height="100%">
+                                <image href="data:image/png;base64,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" 
+                                       x="0" y="0" width="400" height="500" preserveAspectRatio="xMidYMid slice"/>
+                            </pattern>
+                        </defs>
+                        
+                        <!-- Ishikawa background with reduced opacity -->
+                        <rect width="400" height="500" fill="url(#ishikawaPattern)" opacity="0.15"/>
+                        
+                        <!-- Traditional Sugoroku Path -->
+                        <!-- Path line -->
+                        <path d="M 50 470 L 150 470 L 150 420 L 250 420 L 250 370 L 150 370 L 150 320 L 250 320 L 250 270 L 150 270 L 150 220 L 250 220 L 250 170 L 150 170 L 150 120 L 250 120 L 250 70 L 350 70" 
+                              stroke="#4a9db5" stroke-width="4" fill="none" stroke-dasharray="10,5" opacity="0.5"/>
+                        
+                        <!-- Sugoroku spots -->
+                        <!-- Start -->
+                        <g class="spot" data-spot="0">
+                            <circle cx="50" cy="470" r="24" fill="#4a9db5" stroke="white" stroke-width="3"/>
+                            <text x="50" y="477" text-anchor="middle" fill="white" font-size="14" font-weight="bold">START</text>
+                        </g>
+                        
+                        <!-- Spots 1-15 in traditional sugoroku layout -->
+                        <g class="spot" data-spot="1">
+                            <circle cx="110" cy="470" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="110" y="477" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">1</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="2">
+                            <circle cx="150" cy="445" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="150" y="452" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">2</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="3">
+                            <circle cx="190" cy="420" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="190" y="427" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">3</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="4">
+                            <circle cx="250" cy="395" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="250" y="402" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">4</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="5">
+                            <circle cx="210" cy="370" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="210" y="377" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">5</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="6">
+                            <circle cx="150" cy="345" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="150" y="352" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">6</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="7">
+                            <circle cx="190" cy="320" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="190" y="327" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">7</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="8">
+                            <circle cx="250" cy="295" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="250" y="302" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">8</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="9">
+                            <circle cx="210" cy="270" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="210" y="277" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">9</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="10">
+                            <circle cx="150" cy="245" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="150" y="252" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">10</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="11">
+                            <circle cx="190" cy="220" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="190" y="227" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">11</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="12">
+                            <circle cx="250" cy="195" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="250" y="202" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">12</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="13">
+                            <circle cx="210" cy="170" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="210" y="177" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">13</text>
+                        </g>
+                        
+                        <g class="spot" data-spot="14">
+                            <circle cx="150" cy="145" r="20" fill="white" stroke="#4a9db5" stroke-width="3"/>
+                            <text x="150" y="152" text-anchor="middle" fill="#4a9db5" font-size="14" font-weight="bold">14</text>
+                        </g>
+                        
+                        <!-- Goal -->
+                        <g class="spot" data-spot="15">
+                            <circle cx="300" cy="70" r="26" fill="#ffa726" stroke="white" stroke-width="3"/>
+                            <text x="300" y="77" text-anchor="middle" fill="white" font-size="14" font-weight="bold">GOAL</text>
+                        </g>
+                        
+                        <!-- Player token -->
+                        <g id="playerToken">
+                            <circle cx="50" cy="470" r="16" fill="#2d7a8f" stroke="white" stroke-width="3"/>
+                            <text x="50" y="477" text-anchor="middle" fill="white" font-size="18">🌱</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Dice and Controls -->
+                <div class="game-controls">
+                    <button class="dice-btn" id="diceBtn" onclick="rollDice()">
+                        <span class="dice-icon" id="diceIcon">🎲</span>
+                        <span class="dice-text">サイコロをふる</span>
+                    </button>
+                </div>
+
+                <!-- Dice Animation Overlay -->
+                <div class="dice-overlay" id="diceOverlay">
+                    <div class="dice-3d" id="dice3d">
+                        <div class="dice-face dice-front">⚀</div>
+                    </div>
+                </div>
+
+                <!-- Bottom Navigation -->
+                <div class="bottom-nav">
+                    <button class="nav-item" onclick="closeSugorokuGame()">
+                        <span class="nav-icon">🏠</span>
+                        <span class="nav-label">ホーム</span>
+                    </button>
+                    <button class="nav-item active">
+                        <span class="nav-icon">🗺️</span>
+                        <span class="nav-label">すごろく</span>
+                    </button>
+                    <button class="nav-item">
+                        <span class="nav-icon">🏆</span>
+                        <span class="nav-label">ランキング</span>
+                    </button>
+                    <button class="nav-item">
+                        <span class="nav-icon">👤</span>
+                        <span class="nav-label">マイページ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Parent View -->
+            <div id="parentView" class="view">
+                <!-- Header -->
+                <div class="parent-header">
+                    <div class="header-top">
+                        <div class="logo-area">
+                            <div class="logo-icon">👪</div>
+                            <div class="logo-text">保護者ダッシュボード</div>
+                        </div>
+                        <button class="settings-btn">⚙️</button>
+                    </div>
+
+                    <!-- Child Selector -->
+                    <div class="child-selector">
+                        <div class="child-chip active">
+                            <div class="child-avatar">🌱</div>
+                            <span>ともかず</span>
+                        </div>
+                        <div class="child-chip">
+                            <div class="child-avatar">🌸</div>
+                            <span>さくら</span>
+                        </div>
+                        <div class="child-chip">
+                            <div class="child-avatar">➕</div>
+                            <span>子どもを追加</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overview Section -->
+                <div class="overview-section">
+                    <div class="overview-grid">
+                        <div class="overview-card">
+                            <div class="card-header">
+                                <div class="card-icon green">💰</div>
+                            </div>
+                            <div class="card-value">¥<span id="parentBalance">1250</span></div>
+                            <div class="card-label">現在の残高</div>
+                            <div class="card-detail">
+                                <span class="trend-up">↑ ¥200</span>
+                                <span>今週</span>
+                            </div>
+                        </div>
+
+                        <div class="overview-card">
+                            <div class="card-header">
+                                <div class="card-icon yellow">⭐</div>
+                            </div>
+                            <div class="card-value" id="parentQuestCount">8</div>
+                            <div class="card-label">今月のクエスト</div>
+                            <div class="card-detail">
+                                <span class="trend-up">↑ 2件</span>
+                                <span>先月比</span>
+                            </div>
+                        </div>
+
+                        <div class="overview-card large">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-label" style="margin-bottom: 4px;">今月の支出</div>
+                                    <div class="card-value" style="font-size: 24px;">¥3,450</div>
+                                </div>
+                                <div class="card-badge">予算内</div>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-header">
+                                    <span class="progress-label">月間予算 ¥5,000</span>
+                                    <span class="progress-value">69%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 69%"></div>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <div class="chart-bars">
+                                    <div class="chart-bar" style="height: 45%"></div>
+                                    <div class="chart-bar" style="height: 70%"></div>
+                                    <div class="chart-bar" style="height: 55%"></div>
+                                    <div class="chart-bar" style="height: 85%"></div>
+                                    <div class="chart-bar" style="height: 60%"></div>
+                                    <div class="chart-bar" style="height: 75%"></div>
+                                    <div class="chart-bar" style="height: 69%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overview-card">
+                            <div class="card-header">
+                                <div class="card-icon blue">📚</div>
+                            </div>
+                            <div class="card-value">12</div>
+                            <div class="card-label">学習レベル</div>
+                            <div class="card-detail">
+                                <span>75% 完了</span>
+                            </div>
+                        </div>
+
+                        <div class="overview-card">
+                            <div class="card-header">
+                                <div class="card-icon purple">🏪</div>
+                            </div>
+                            <div class="card-value">15</div>
+                            <div class="card-label">加盟店利用</div>
+                            <div class="card-detail">
+                                <span>8店舗</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="showToast('💸 送金画面を開きます')">
+                        <span class="quick-action-icon">💸</span>
+                        <span class="quick-action-label">送金</span>
+                    </button>
+                    <button class="quick-action-btn" onclick="showToast('⚙️ ルール設定画面を開きます')">
+                        <span class="quick-action-icon">⚙️</span>
+                        <span class="quick-action-label">ルール設定</span>
+                    </button>
+                    <button class="quick-action-btn" onclick="showToast('📊 月次レポートを作成します')">
+                        <span class="quick-action-icon">📊</span>
+                        <span class="quick-action-label">レポート</span>
+                    </button>
+                </div>
+
+                <!-- Approval Section -->
+                <div class="section-title">
+                    <span>🔔 承認待ち</span>
+                    <button class="view-all-btn">すべて見る →</button>
+                </div>
+                <div class="approval-list" id="approvalList">
+                    <div class="approval-card" data-quest-id="1" data-reward="100">
+                        <div class="approval-header">
+                            <div class="approval-icon pending">🏠</div>
+                            <div class="approval-content">
+                                <div class="approval-title">部屋の掃除</div>
+                                <div class="approval-meta">
+                                    <span>⏰ 30分前</span>
+                                    <span>💰 +100P</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="approval-body">
+                            <div class="quest-evidence">
+                                「きれいにそうじしました!」
+                            </div>
+                        </div>
+                        <div class="approval-actions">
+                            <button class="action-btn approve-btn" onclick="approveQuest(this, 1, 100)">✓ 承認する</button>
+                            <button class="action-btn reject-btn" onclick="rejectQuest(this)">× 却下</button>
+                        </div>
+                    </div>
+
+                    <div class="approval-card" data-quest-id="2" data-reward="50">
+                        <div class="approval-header">
+                            <div class="approval-icon pending">📚</div>
+                            <div class="approval-content">
+                                <div class="approval-title">お金クイズに挑戦</div>
+                                <div class="approval-meta">
+                                    <span>⏰ 1時間前</span>
+                                    <span>💰 +50P</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="approval-body">
+                            <div class="quest-evidence">
+                                クイズ5問中4問正解しました
+                            </div>
+                        </div>
+                        <div class="approval-actions">
+                            <button class="action-btn approve-btn" onclick="approveQuest(this, 2, 50)">✓ 承認する</button>
+                            <button class="action-btn reject-btn" onclick="rejectQuest(this)">× 却下</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="section-title">
+                    <span>📋 最近のアクティビティ</span>
+                    <button class="view-all-btn">すべて見る →</button>
+                </div>
+                <div class="activity-timeline">
+                    <div class="activity-item">
+                        <div class="activity-dot purchase"></div>
+                        <div class="activity-content">
+                            <div class="activity-title">コンビニで購入</div>
+                            <div class="activity-desc">今日 14:30 • ファミリーマート金沢店</div>
+                        </div>
+                        <div class="activity-amount negative">-¥350</div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-dot earn"></div>
+                        <div class="activity-content">
+                            <div class="activity-title">クエスト報酬</div>
+                            <div class="activity-desc">今日 10:15 • お手伝い完了</div>
+                        </div>
+                        <div class="activity-amount positive">+¥100</div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-dot purchase"></div>
+                        <div class="activity-content">
+                            <div class="activity-title">本屋で購入</div>
+                            <div class="activity-desc">昨日 16:20 • 金沢文庫</div>
+                        </div>
+                        <div class="activity-amount negative">-¥800</div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-dot save"></div>
+                        <div class="activity-content">
+                            <div class="activity-title">貯金目標達成</div>
+                            <div class="activity-desc">昨日 12:00 • ゲーム貯金 完了</div>
+                        </div>
+                        <div class="activity-amount positive">🎯</div>
+                    </div>
+                </div>
+
+                <!-- Bottom Navigation -->
+                <div class="bottom-nav">
+                    <button class="nav-item active">
+                        <span class="nav-icon">🏠</span>
+                        <span class="nav-label">ホーム</span>
+                    </button>
+                    <button class="nav-item">
+                        <span class="nav-icon">
+                            ✓
+                            <span class="notification-dot" id="approvalCount">2</span>
+                        </span>
+                        <span class="nav-label">承認</span>
+                    </button>
+                    <button class="nav-item">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-label">レポート</span>
+                    </button>
+                    <button class="nav-item">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-label">設定</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="questModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon">🎉</div>
+                <div class="modal-title">クエストをていしゅつ</div>
+                <div class="modal-desc">おやに承認してもらいましょう!</div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn primary" onclick="submitQuest()">ていしゅつする</button>
+                <button class="modal-btn secondary" onclick="closeModal()">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Purchase Modal -->
+    <div class="modal" id="stockModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon" id="stockModalIcon">🍎</div>
+                <div class="modal-title" id="stockModalName">アップル</div>
+                <div class="modal-desc">
+                    <span id="stockModalTicker">AAPL</span> • <span id="stockModalPrice">¥25,000</span>/かぶ
+                </div>
+            </div>
+            <div class="stock-purchase-form">
+                <div class="form-group">
+                    <label class="form-label">かぶすう</label>
+                    <div class="quantity-selector">
+                        <button class="qty-btn" onclick="changeQuantity(-1)">-</button>
+                        <input type="number" id="shareQuantity" value="1" min="1" max="10" onchange="updatePurchaseTotal()">
+                        <button class="qty-btn" onclick="changeQuantity(1)">+</button>
+                    </div>
+                </div>
+                <div class="purchase-summary">
+                    <div class="summary-row">
+                        <span>ごうけい</span>
+                        <span class="summary-value" id="purchaseTotal">¥25,000</span>
+                    </div>
+                </div>
+                <div class="purchase-note">
+                    ※これはシミュレーションです。<br>ほんとうのおかねではありません。
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn primary" onclick="purchaseStock()">こうにゅうする</button>
+                <button class="modal-btn secondary" onclick="closeStockModal()">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'child';
+        let balance = 1250;
+        let questCount = 8;
+        let pendingApprovals = 2;
+        let currentQuestId = null;
+
+        // Mode Switching
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            // Update buttons
+            const modeBtns = document.querySelectorAll('.mode-btn');
+            modeBtns.forEach((btn, index) => {
+                btn.classList.remove('active');
+                if ((mode === 'child' && index === 0) || (mode === 'parent' && index === 1)) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Update views
+            if (mode === 'child') {
+                document.getElementById('childView').classList.add('active');
+                document.getElementById('parentView').classList.remove('active');
+                document.getElementById('investmentView').classList.remove('active');
+            } else {
+                document.getElementById('childView').classList.remove('active');
+                document.getElementById('parentView').classList.add('active');
+                document.getElementById('investmentView').classList.remove('active');
+            }
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Quest Completion (Child)
+        function completeQuest(questId) {
+            currentQuestId = questId;
+            const modal = document.getElementById('questModal');
+            modal.classList.add('show');
+        }
+
+        function submitQuest() {
+            const questCard = document.querySelector(`#childQuestList [data-quest-id="${currentQuestId}"]`);
+            questCard.classList.add('pending');
+            questCard.querySelector('.quest-status').textContent = '承認待ち';
+            questCard.querySelector('.quest-status').classList.add('pending');
+            questCard.onclick = null;
+            
+            closeModal();
+            showToast('✅ クエストをていしゅつしました!');
+            
+            // Update approval count
+            pendingApprovals++;
+            updateApprovalBadge();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('questModal');
+            modal.classList.remove('show');
+        }
+
+        // Quest Approval (Parent)
+        function approveQuest(button, questId, reward) {
+            const card = button.closest('.approval-card');
+            card.classList.add('removing');
+            
+            // Update balance
+            balance += reward;
+            document.getElementById('childBalance').textContent = balance;
+            document.getElementById('parentBalance').textContent = balance;
+            
+            // Update quest count
+            questCount++;
+            document.getElementById('childQuestCount').textContent = questCount;
+            document.getElementById('parentQuestCount').textContent = questCount;
+            
+            // Update child view quest status
+            const childQuestCard = document.querySelector(`#childQuestList [data-quest-id="${questId}"]`);
+            if (childQuestCard) {
+                childQuestCard.classList.remove('pending');
+                childQuestCard.classList.add('completed');
+                childQuestCard.querySelector('.quest-status').textContent = '完了';
+                childQuestCard.querySelector('.quest-status').classList.remove('pending');
+                childQuestCard.querySelector('.quest-status').classList.add('completed');
+            }
+            
+            setTimeout(() => {
+                card.remove();
+                pendingApprovals--;
+                updateApprovalBadge();
+                
+                if (document.querySelectorAll('.approval-card').length === 0) {
+                    document.getElementById('approvalList').innerHTML = '<div style="text-align: center; padding: 40px; color: #999;">承認待ちのクエストはありません</div>';
+                }
+            }, 300);
+            
+            showToast(`✅ 承認しました! +${reward}ポイント`);
+        }
+
+        function rejectQuest(button) {
+            const card = button.closest('.approval-card');
+            card.style.transform = 'translateX(-100%)';
+            card.style.opacity = '0';
+            
+            setTimeout(() => {
+                card.remove();
+                pendingApprovals--;
+                updateApprovalBadge();
+                
+                if (document.querySelectorAll('.approval-card').length === 0) {
+                    document.getElementById('approvalList').innerHTML = '<div style="text-align: center; padding: 40px; color: #999;">承認待ちのクエストはありません</div>';
+                }
+            }, 300);
+            
+            showToast('❌ 却下しました');
+        }
+
+        function updateApprovalBadge() {
+            const badge = document.getElementById('approvalCount');
+            if (badge) {
+                if (pendingApprovals > 0) {
+                    badge.textContent = pendingApprovals;
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            // Animate progress bars
+            const progressFills = document.querySelectorAll('.progress-fill');
+            progressFills.forEach(fill => {
+                const width = fill.style.width;
+                fill.style.width = '0%';
+                setTimeout(() => {
+                    fill.style.width = width;
+                }, 100);
+            });
+
+            // Animate chart bars
+            const chartBars = document.querySelectorAll('.chart-bar');
+            chartBars.forEach((bar, index) => {
+                const height = bar.style.height;
+                bar.style.height = '0%';
+                setTimeout(() => {
+                    bar.style.height = height;
+                }, 200 + (index * 100));
+            });
+        });
+
+        // Investment Screen Functions
+        function openInvestmentScreen() {
+            document.getElementById('childView').classList.remove('active');
+            document.getElementById('investmentView').classList.add('active');
+        }
+
+        function closeInvestmentScreen() {
+            document.getElementById('investmentView').classList.remove('active');
+            document.getElementById('childView').classList.add('active');
+        }
+
+        // COREZO Shopping
+        function openCorezoShopping() {
+            window.open('https://shopping.corezo.co.jp/', '_blank');
+            showToast('🛒 COREZOショッピングサイトを開きました');
+        }
+
+        // Sugoroku Game Functions
+        let sugorokuPosition = 0;
+        let sugorokuPoints = 0;
+        const totalSpots = 15;
+        
+        const spotNames = [
+            '金沢(スタート)', '金沢駅', '兼六園', '千里浜', '気多大社',
+            '七尾', '和倉温泉', '能登島', '穴水', '輪島',
+            '白米千枚田', '珠洲', '能登空港', '禄剛埼灯台', '見附島', 'ゴール！'
+        ];
+
+        const quizData = [
+            { q: 'おかねはなにと交換できる？', answers: ['ものやサービス', 'なんでも', 'ゆめ'], correct: 0 },
+            { q: 'ちょきんのいいところは？', answers: ['すぐつかえる', 'みらいのため', 'わすれられる'], correct: 1 },
+            { q: 'よさんってなに？', answers: ['たくさんかう', 'けいかくてきにつかう', 'すべてつかう'], correct: 1 },
+            { q: 'おかねをかせぐには？', answers: ['はたらく', 'ねがう', 'まつ'], correct: 0 },
+            { q: 'クレジットカードは？', answers: ['げんきん', 'あとばらい', 'ただ'], correct: 1 },
+            { q: 'とうしってなに？', answers: ['すぐつかう', 'おかねをふやす', 'あげる'], correct: 1 },
+            { q: 'ねだんがたかいとき？', answers: ['すぐかう', 'かんがえる', 'かりる'], correct: 1 },
+            { q: 'おこづかいちょうは？', answers: ['かざり', 'きろく', 'おもちゃ'], correct: 1 },
+            { q: 'ぎんこうのやくわりは？', answers: ['あそぶ', 'おかねをあずかる', 'たべる'], correct: 1 },
+            { q: 'ほしいものとひつようなもの？', answers: ['おなじ', 'ちがう', 'きめられない'], correct: 1 },
+            { q: 'けいかくてきにつかうと？', answers: ['こまる', 'むだづかい', 'かしこい'], correct: 2 },
+            { q: 'ものをかうまえに？', answers: ['ほんとうにひつよう？', 'すぐかう', 'わすれる'], correct: 0 },
+            { q: 'ちょきんのもくひょうは？', answers: ['ない', 'たてるといい', 'いらない'], correct: 1 },
+            { q: 'おかねのかちは？', answers: ['かわる', 'ずっとおなじ', 'きえる'], correct: 0 },
+            { q: 'かしこいつかいかたは？', answers: ['ぜんぶつかう', 'けいかくする', 'かんがえない'], correct: 1 }
+        ];
+
+        function openSugorokuGame() {
+            document.getElementById('childView').classList.remove('active');
+            document.getElementById('sugorokuView').classList.add('active');
+            updateSugorokuDisplay();
+        }
+
+        function closeSugorokuGame() {
+            document.getElementById('sugorokuView').classList.remove('active');
+            document.getElementById('childView').classList.add('active');
+        }
+
+        function openBusinessGame() {
+            window.location.href = 'business-game.html?from=app';
+        }
+
+        function rollDice() {
+            const diceBtn = document.getElementById('diceBtn');
+            const diceIcon = document.getElementById('diceIcon');
+            const diceOverlay = document.getElementById('diceOverlay');
+            const dice3d = document.getElementById('dice3d');
+            const diceFace = dice3d.querySelector('.dice-face');
+            
+            if (sugorokuPosition >= totalSpots) {
+                showToast('🎉 ゴールしました！おめでとう！');
+                return;
+            }
+            
+            // Disable button
+            diceBtn.disabled = true;
+            diceBtn.classList.add('rolling');
+            
+            // Show dice overlay
+            diceOverlay.classList.add('show');
+            dice3d.classList.remove('bounce');
+            
+            // Reset animation
+            dice3d.style.animation = 'none';
+            setTimeout(() => {
+                dice3d.style.animation = '';
+            }, 10);
+            
+            // Animate dice faces changing
+            const diceSymbols = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+            let rolls = 0;
+            const rollInterval = setInterval(() => {
+                const randomFace = diceSymbols[Math.floor(Math.random() * 6)];
+                diceFace.textContent = randomFace;
+                diceIcon.textContent = randomFace;
+                rolls++;
+                
+                if (rolls > 15) {
+                    clearInterval(rollInterval);
+                    
+                    // Final result (1-3 for game balance)
+                    const result = Math.floor(Math.random() * 3) + 1;
+                    const finalSymbol = diceSymbols[result - 1];
+                    diceFace.textContent = finalSymbol;
+                    diceIcon.textContent = finalSymbol;
+                    
+                    // Bounce effect
+                    dice3d.classList.add('bounce');
+                    
+                    // Hide overlay and move player
+                    setTimeout(() => {
+                        diceOverlay.classList.remove('show');
+                        movePlayer(result);
+                        diceBtn.classList.remove('rolling');
+                        diceBtn.disabled = false;
+                        diceIcon.textContent = '🎲';
+                    }, 1500);
+                }
+            }, 100);
+        }
+
+        function movePlayer(steps) {
+            const newPosition = Math.min(sugorokuPosition + steps, totalSpots);
+            
+            // Animate player movement
+            animatePlayerMove(sugorokuPosition, newPosition);
+            
+            sugorokuPosition = newPosition;
+            updateSugorokuDisplay();
+            
+            // Show quiz after movement
+            setTimeout(() => {
+                if (sugorokuPosition < totalSpots) {
+                    showQuiz(sugorokuPosition);
+                } else {
+                    showGoalModal();
+                }
+            }, 1000);
+        }
+
+        function animatePlayerMove(from, to) {
+            const spotPositions = [
+                {cx: 50, cy: 470},   // 0: Start
+                {cx: 110, cy: 470},  // 1
+                {cx: 150, cy: 445},  // 2
+                {cx: 190, cy: 420},  // 3
+                {cx: 250, cy: 395},  // 4
+                {cx: 210, cy: 370},  // 5
+                {cx: 150, cy: 345},  // 6
+                {cx: 190, cy: 320},  // 7
+                {cx: 250, cy: 295},  // 8
+                {cx: 210, cy: 270},  // 9
+                {cx: 150, cy: 245},  // 10
+                {cx: 190, cy: 220},  // 11
+                {cx: 250, cy: 195},  // 12
+                {cx: 210, cy: 170},  // 13
+                {cx: 150, cy: 145},  // 14
+                {cx: 300, cy: 70}    // 15: Goal
+            ];
+            
+            const token = document.getElementById('playerToken');
+            const targetPos = spotPositions[to];
+            
+            token.setAttribute('transform', `translate(${targetPos.cx - 50}, ${targetPos.cy - 470})`);
+            
+            // Mark spots as visited
+            for (let i = from + 1; i <= to; i++) {
+                const spot = document.querySelector(`.spot[data-spot="${i}"]`);
+                if (spot) spot.classList.add('visited');
+            }
+            
+            // Mark current spot
+            document.querySelectorAll('.spot').forEach(s => s.classList.remove('current'));
+            const currentSpot = document.querySelector(`.spot[data-spot="${to}"]`);
+            if (currentSpot) currentSpot.classList.add('current');
+        }
+
+        function updateSugorokuDisplay() {
+            document.getElementById('currentSpot').textContent = spotNames[sugorokuPosition];
+            document.getElementById('currentPosition').textContent = sugorokuPosition;
+            document.getElementById('earnedPoints').textContent = sugorokuPoints;
+        }
+
+        function showQuiz(spotIndex) {
+            const quiz = quizData[spotIndex % quizData.length];
+            const modal = document.createElement('div');
+            modal.className = 'modal show';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="modal-icon">💡</div>
+                        <div class="modal-title">クイズ！</div>
+                        <div class="modal-desc">${quiz.q}</div>
+                    </div>
+                    <div class="modal-actions" style="gap: 10px;">
+                        ${quiz.answers.map((ans, i) => `
+                            <button class="modal-btn secondary" 
+                                    onclick="answerQuiz(${i === quiz.correct}, this.parentElement.parentElement.parentElement)"
+                                    style="width: 100%;">
+                                ${ans}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function answerQuiz(isCorrect, modal) {
+            if (isCorrect) {
+                sugorokuPoints += 10;
+                updateSugorokuDisplay();
+                showToast('⭕ せいかい！+10ポイント');
+            } else {
+                showToast('❌ ざんねん！もういちどがんばろう');
+            }
+            document.body.removeChild(modal);
+        }
+
+        function showGoalModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal show';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="modal-icon">🎉</div>
+                        <div class="modal-title">ゴール！</div>
+                        <div class="modal-desc">おめでとう！石川県をせいはしました！<br>かくとく: ${sugorokuPoints}ポイント</div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="modal-btn primary" onclick="completeSugoroku(this.parentElement.parentElement.parentElement)">
+                            クエストかんりょう
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function completeSugoroku(modal) {
+            document.body.removeChild(modal);
+            closeSugorokuGame();
+            
+            // Mark quest as pending
+            const questCard = document.querySelector('[data-quest-id="2"]');
+            if (questCard) {
+                questCard.classList.add('pending');
+                questCard.querySelector('.quest-status').textContent = '承認待ち';
+                questCard.querySelector('.quest-status').classList.add('pending');
+            }
+            
+            showToast(`🎉 すごろくクリア！+${sugorokuPoints}ポイント`);
+        }
+
+        function selectSpot(spotId) {
+            // For debugging - can be removed
+            console.log('Spot selected:', spotId, spotNames[spotId]);
+        }
+
+        let selectedStock = null;
+        const stockData = {
+            apple: { name: 'アップル', ticker: 'AAPL', price: 25000, emoji: '🍎' },
+            nintendo: { name: 'にんてんどう', ticker: 'NTDOY', price: 8500, emoji: '🎮' },
+            toyota: { name: 'トヨタ', ticker: 'TM', price: 3200, emoji: '🚗' },
+            sony: { name: 'ソニー', ticker: 'SONY', price: 15800, emoji: '🎵' },
+            pokemon: { name: 'ポケモン', ticker: 'PKM', price: 12000, emoji: '⚡' }
+        };
+
+        function selectStock(stockId) {
+            selectedStock = stockData[stockId];
+            showStockPurchaseModal();
+        }
+
+        function showStockPurchaseModal() {
+            const modal = document.getElementById('stockModal');
+            const stock = selectedStock;
+            
+            document.getElementById('stockModalIcon').textContent = stock.emoji;
+            document.getElementById('stockModalName').textContent = stock.name;
+            document.getElementById('stockModalTicker').textContent = stock.ticker;
+            document.getElementById('stockModalPrice').textContent = `¥${stock.price.toLocaleString()}`;
+            
+            modal.classList.add('show');
+        }
+
+        function closeStockModal() {
+            document.getElementById('stockModal').classList.remove('show');
+            document.getElementById('shareQuantity').value = '1';
+            updatePurchaseTotal();
+        }
+
+        function updatePurchaseTotal() {
+            const quantity = parseInt(document.getElementById('shareQuantity').value) || 1;
+            const total = selectedStock.price * quantity;
+            document.getElementById('purchaseTotal').textContent = `¥${total.toLocaleString()}`;
+        }
+
+        function changeQuantity(delta) {
+            const input = document.getElementById('shareQuantity');
+            let value = parseInt(input.value) || 1;
+            value = Math.max(1, Math.min(10, value + delta));
+            input.value = value;
+            updatePurchaseTotal();
+        }
+
+        function purchaseStock() {
+            const quantity = parseInt(document.getElementById('shareQuantity').value) || 1;
+            const total = selectedStock.price * quantity;
+            
+            closeStockModal();
+            showToast(`✅ ${selectedStock.name}を${quantity}かぶこうにゅうしました!`);
+            
+            // Mark investment quest as pending
+            setTimeout(() => {
+                const questCard = document.querySelector('[data-quest-id="3"]');
+                if (questCard && !questCard.classList.contains('pending')) {
+                    questCard.classList.add('pending');
+                    questCard.querySelector('.quest-status').textContent = '承認待ち';
+                    questCard.querySelector('.quest-status').classList.add('pending');
+                    questCard.onclick = null;
+                }
+            }, 300);
+        }
+
+        // Close modal on outside click
+        document.addEventListener('click', (e) => {
+            if (e.target.id === 'stockModal') {
+                closeStockModal();
+            }
+        });
+
+        // Handle login redirect from login page
+        window.addEventListener('load', () => {
+            const hash = window.location.hash.substring(1); // Remove # from hash
+            
+            if (hash === 'parent') {
+                // Switch to parent mode
+                setTimeout(() => {
+                    switchMode('parent');
+                }, 100);
+            } else if (hash === 'child') {
+                // Switch to child mode (already default, but ensure it's set)
+                setTimeout(() => {
+                    switchMode('child');
+                }, 100);
+            }
+            
+            // Clear hash after processing
+            if (hash) {
+                history.replaceState(null, null, window.location.pathname);
+            }
+        });
+
+        // Logout function
+        function logout() {
+            if (confirm('ログアウトしますか？')) {
+                window.location.href = './login.html';
+            }
+        }
+    </script>
+</body>
+</html>
